@@ -145,6 +145,7 @@ def signStoreFile = System.getenv('PHIRA_PRO_KEYSTORE_PATH') ?: "${rootProject.p
 def signStorePassword = System.getenv('PHIRA_PRO_KEYSTORE_PASSWORD') ?: signProps.getProperty('storePassword')
 def signKeyAlias = System.getenv('PHIRA_PRO_KEY_ALIAS') ?: signProps.getProperty('keyAlias')
 def signKeyPassword = System.getenv('PHIRA_PRO_KEY_PASSWORD') ?: signProps.getProperty('keyPassword')
+def signStoreType = System.getenv('PHIRA_PRO_KEYSTORE_TYPE')
 def hasSigning = signStorePassword && signKeyAlias && signKeyPassword
 
 android {
@@ -183,8 +184,9 @@ android {
                 storePassword signStorePassword
                 keyAlias signKeyAlias
                 keyPassword signKeyPassword
-                // keystore 是 PKCS12（现代 keytool 的默认类型），显式声明以免按文件名误判
-                storeType 'pkcs12'
+                if (signStoreType) {
+                    storeType signStoreType
+                }
             }
         }
     }

@@ -103,6 +103,18 @@ jobs:
           fi
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/keystore.jks"
           ls -l "$RUNNER_TEMP/keystore.jks"
+          export LC_ALL=C
+          KEYSTORE_TYPE=$(keytool -list -keystore "$RUNNER_TEMP/keystore.jks" -storepass "$KEYSTORE_PASSWORD" |
+            sed -n 's/^Keystore type: //p')
+          if [ -z "$KEYSTORE_TYPE" ]; then
+            echo "无法读取签名 keystore：PHIRA_PRO_KEYSTORE_PASSWORD 不正确，或 PHIRA_PRO_KEYSTORE_BASE64 内容无效"
+            exit 1
+          fi
+          if ! keytool -list -keystore "$RUNNER_TEMP/keystore.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null 2>&1; then
+            echo "签名 keystore 中不存在 PHIRA_PRO_KEY_ALIAS 指定的别名，请检查别名 Secret"
+            exit 1
+          fi
+          echo "PHIRA_PRO_KEYSTORE_TYPE=$KEYSTORE_TYPE" >> "$GITHUB_ENV"
 
       # 一条命令完成：cargo-ndk 编 libphira.so（Gradle 里的 cargoNdkBuild 任务）
       # → 复用仓库 assets → 打包并用 Secret 注入的密钥签名。
