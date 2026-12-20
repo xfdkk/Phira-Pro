@@ -68,7 +68,7 @@ jobs:
       - name: Set up Rust
         run: |
           rustup toolchain install
-          rustup target add armv7-linux-armeabi
+          rustup target add armv7-linux-androideabi
           cargo install cargo-ndk --locked
 
       # Rust 冷编译很慢，FFmpeg 静态库也要从 GitHub 下载，缓存能省掉大部分时间。
