@@ -82,8 +82,8 @@ jobs:
             prpr-avc/static-lib
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: android-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'prpr-avc/ffmpeg-version') }}
-          restore-keys: android-${{ runner.os }}-
+          key: android-armeabi-v7a-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'prpr-avc/ffmpeg-version') }}
+          restore-keys: android-armeabi-v7a-${{ runner.os }}-
 
       - name: Make gradlew executable
         run: chmod +x phira-android/gradlew
@@ -130,7 +130,7 @@ jobs:
           VERSION="$(python scripts/version.py show --field pro_version)"
           python scripts/package_licenses.py phira-android/app/build/outputs/apk/release/app-release.apk
           mkdir -p dist/android
-          cp phira-android/app/build/outputs/apk/release/app-release.apk "dist/android/PhiraPro-v${VERSION}-android-arm64-v8a.apk"
+          cp phira-android/app/build/outputs/apk/release/app-release.apk "dist/android/PhiraPro-v${VERSION}-android-armeabi-v7a.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v7.0.1

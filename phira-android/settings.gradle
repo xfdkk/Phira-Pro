@@ -65,7 +65,7 @@ List cargoAndroidPackages() {
     def dependencyText = providers.exec {
         commandLine(
                 "cargo", "metadata", "--locked", "--format-version", "1",
-                "--filter-platform", "aarch64-linux-android",
+                "--filter-platform", "armv7-linux-androideabi",
                 "--manifest-path", "${rootDir}/../phira/Cargo.toml"
         )
     }.standardOutput.asText.get()

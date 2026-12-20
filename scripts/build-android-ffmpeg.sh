@@ -1,11 +1,11 @@
 #!/bin/bash
-# 为 Android arm64-v8a 交叉编译带 libx264 的静态 ffmpeg CLI。
+# 为 Android armeabi-v7a 交叉编译带 libx264 的静态 ffmpeg CLI。
 #
 # 用途：把 ffmpeg 一起打进 APK（作为 jniLibs 下的 `libffmpeg.so`），
 # 这样谱面渲染页在手机上也能直接出片，不依赖系统里的 ffmpeg。
 #
 # 用法：scripts/build-android-ffmpeg.sh <输出文件路径>
-#   例：scripts/build-android-ffmpeg.sh app/build/ffmpegJniLibs/arm64-v8a/libffmpeg.so
+#   例：scripts/build-android-ffmpeg.sh app/build/ffmpegJniLibs/armeabi-v7a/libffmpeg.so
 #   （Gradle 的 `ffmpegNdkBuild` 任务会自动调用本脚本）
 #
 # 依赖：Android NDK（默认 $ANDROID_NDK_HOME 或 $ANDROID_HOME/ndk/27.2.12479018）、
@@ -22,7 +22,7 @@ SRC=$WORK/src
 PREFIX=$WORK/prefix
 JOBS=${JOBS:-$(nproc)}
 
-if [ ! -x "$TOOLCHAIN/bin/aarch64-linux-android$API-clang" ]; then
+if [ ! -x "$TOOLCHAIN/bin/armv7a-linux-androideabi$API-clang" ]; then
   echo "找不到 NDK 工具链：$TOOLCHAIN" >&2
   exit 1
 fi
@@ -42,8 +42,8 @@ if [ ! -d "$SRC/ffmpeg-7.1.1" ]; then
   tar xf "$SRC/ffmpeg.tar.xz" -C "$SRC"
 fi
 
-export CC="$TOOLCHAIN/bin/aarch64-linux-android$API-clang"
-export CXX="$TOOLCHAIN/bin/aarch64-linux-android$API-clang++"
+export CC="$TOOLCHAIN/bin/armv7a-linux-androideabi$API-clang"
+export CXX="$TOOLCHAIN/bin/armv7a-linux-androideabi$API-clang++"
 export AR="$TOOLCHAIN/bin/llvm-ar"
 export NM="$TOOLCHAIN/bin/llvm-nm"
 export RANLIB="$TOOLCHAIN/bin/llvm-ranlib"
@@ -55,7 +55,7 @@ export PATH="$TOOLCHAIN/bin:$PATH"
 if [ ! -f "$PREFIX/lib/libx264.a" ]; then
   echo "[ffmpeg] 编译 x264"
   cd "$SRC/x264-stable"
-  ./configure --prefix="$PREFIX" --host=aarch64-linux-android \
+  ./configure --prefix="$PREFIX" --host=arm-linux-androideabi \
     --cross-prefix="$TOOLCHAIN/bin/llvm-" --sysroot="$TOOLCHAIN/sysroot" \
     --enable-static --enable-pic --disable-cli --disable-opencl \
     --extra-cflags="-O2 -fPIC" >"$WORK/x264-configure.log" 2>&1
@@ -63,12 +63,12 @@ if [ ! -f "$PREFIX/lib/libx264.a" ]; then
   make install >"$WORK/x264-install.log" 2>&1
 fi
 
-if [ ! -x "$WORK/ffmpeg-arm64" ]; then
+if [ ! -x "$WORK/ffmpeg-armv7" ]; then
   echo "[ffmpeg] 编译 ffmpeg"
   cd "$SRC/ffmpeg-7.1.1"
   ./configure \
     --prefix="$PREFIX" \
-    --target-os=android --arch=aarch64 --cpu=armv8-a \
+    --target-os=android --arch=arm --cpu=armv7-a \
     --enable-cross-compile --sysroot="$TOOLCHAIN/sysroot" \
     --cc="$CC" --cxx="$CXX" --ar="$AR" --ranlib="$RANLIB" --nm="$NM" --strip="$STRIP" \
     --enable-static --disable-shared --enable-pic \
@@ -80,10 +80,10 @@ if [ ! -x "$WORK/ffmpeg-arm64" ]; then
     --extra-ldflags="-L$PREFIX/lib" \
     --extra-libs="-lm" >"$WORK/ffmpeg-configure.log" 2>&1
   make -j"$JOBS" ffmpeg >"$WORK/ffmpeg-make.log" 2>&1
-  cp ffmpeg "$WORK/ffmpeg-arm64"
-  "$STRIP" --strip-all "$WORK/ffmpeg-arm64"
+  cp ffmpeg "$WORK/ffmpeg-armv7"
+  "$STRIP" --strip-all "$WORK/ffmpeg-armv7"
 fi
 
-cp "$WORK/ffmpeg-arm64" "$OUT"
+cp "$WORK/ffmpeg-armv7" "$OUT"
 chmod 755 "$OUT"
 echo "[ffmpeg] 完成：$OUT（$(du -h "$OUT" | cut -f1)）"
