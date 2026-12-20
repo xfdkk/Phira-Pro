@@ -114,6 +114,13 @@ jobs:
             echo "签名 keystore 中不存在 PHIRA_PRO_KEY_ALIAS 指定的别名，请检查别名 Secret"
             exit 1
           fi
+          VALIDATE_DIR=$(mktemp -d)
+          EMPTY_DIR=$(mktemp -d)
+          jar cf "$VALIDATE_DIR/test.jar" -C "$EMPTY_DIR" .
+          if ! jarsigner -keystore "$RUNNER_TEMP/keystore.jks" -storepass "$KEYSTORE_PASSWORD" -keypass "$KEY_PASSWORD" -signedjar "$VALIDATE_DIR/signed.jar" "$VALIDATE_DIR/test.jar" "$KEY_ALIAS" >/dev/null 2>&1; then
+            echo "无法使用 PHIRA_PRO_KEY_ALIAS 指定的私钥：PHIRA_PRO_KEY_PASSWORD 不正确"
+            exit 1
+          fi
           echo "PHIRA_PRO_KEYSTORE_TYPE=$KEYSTORE_TYPE" >> "$GITHUB_ENV"
 
       # 一条命令完成：cargo-ndk 编 libphira.so（Gradle 里的 cargoNdkBuild 任务）
